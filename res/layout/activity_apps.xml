@@ -42,7 +42,7 @@
             android:gravity="center"
             android:paddingLeft="16dp"
             android:paddingRight="16dp"
-            android:text="Kadran kur"
+            android:text="YÜKLE"
             android:textColor="@color/blue"
             android:textSize="14sp"
             android:textStyle="bold" />

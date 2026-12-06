@@ -257,7 +257,7 @@ public class AppManagerActivity extends Activity {
                 "Değiştirme yöntemi (HarmonyOS 6.0.0.32 ve üstü)",
                 "İptal"};
         new AlertDialog.Builder(this)
-                .setTitle("Kadran kur")
+                .setTitle("YÜKLE")
                 .setItems(items, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int which) {
@@ -607,7 +607,7 @@ public class AppManagerActivity extends Activity {
         data.clear();
         data.addAll(found);
         adapter.notifyDataSetChanged();
-        if (found.isEmpty()) tip.setText("Seçili klasörde .hwt kadran bulunamadı. Kadran kur ile klasörü değiştirin.");
+        if (found.isEmpty()) tip.setText("Seçili klasörde .hwt kadran bulunamadı. YÜKLE ile klasörü değiştirin.");
         else tip.setText(found.size() + " kadran bulundu. Önizlemeyi görüp kurmak için dokunun.");
     }
 
@@ -973,7 +973,7 @@ public class AppManagerActivity extends Activity {
             setTipMain("Kurulum başlatılamadı：" + Bridge.error());
             return false;
         }
-        setTipMain("Kadran kurulumu gönderildi; saat yanıtı bekleniyor…");
+        setTipMain("YÜKLE komutu gönderildi; saat yanıtı bekleniyor…");
         return true;
     }
 
@@ -1122,7 +1122,7 @@ public class AppManagerActivity extends Activity {
                         data.addAll(got);
                         adapter.notifyDataSetChanged();
                         tip.setText(got.isEmpty()
-                                ? (type == 2 ? "Yüklü kadran yok; kurmak için sağ üstten Kadran kur seçeneğini kullanın." : "Yüklü uygulama yok，点右上Kur可导入。")
+                                ? (type == 2 ? "Yüklü kadran yok; kurmak için sağ üstten YÜKLE seçeneğini kullanın." : "Yüklü uygulama yok，点右上Kur可导入。")
                                 : "Toplam " + got.size() + (type == 2 ? " kadran (dokunarak yönetin)" : " 个应用（点击可管理）"));
                     }
                 });
