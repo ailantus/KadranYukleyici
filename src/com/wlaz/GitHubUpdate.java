@@ -57,7 +57,6 @@ public final class GitHubUpdate {
                                     .setTitle("GitHub güncellemesi")
                                     .setMessage("GitHub kontrol edilemedi: " + e.getMessage())
                                     .setPositiveButton("Tamam", null)
-                                    .setNeutralButton("Sürümleri aç", new DialogInterface.OnClickListener() { @Override public void onClick(DialogInterface d, int w) { openBrowser(activity, RELEASES_PAGE); } })
                                     .show();
                     }
                         }
@@ -117,7 +116,6 @@ public final class GitHubUpdate {
         android.widget.TextView updateGithub = dialogView.findViewById(R.id.updateGithub);
         android.widget.TextView updateNotes = dialogView.findViewById(R.id.updateNotes);
         android.widget.TextView btnClose = dialogView.findViewById(R.id.btnClose);
-        android.widget.TextView btnRelease = dialogView.findViewById(R.id.btnRelease);
         android.widget.TextView btnDownload = dialogView.findViewById(R.id.btnDownload);
         updateTitle.setText(title);
         updateSubtitle.setText(update ? "Yeni sürüm indirilebilir" : "Sürüm kontrolü tamamlandı");
@@ -131,9 +129,6 @@ public final class GitHubUpdate {
         }
         final AlertDialog dialog = new AlertDialog.Builder(activity).setView(dialogView).setCancelable(true).create();
         btnClose.setOnClickListener(new ViewOnClick(dialog));
-        btnRelease.setOnClickListener(new android.view.View.OnClickListener() { @Override public void onClick(android.view.View v) {
-            openBrowser(activity, release.page.isEmpty() ? RELEASES_PAGE : release.page);
-        } });
         if (update && !release.apkUrl.isEmpty()) {
             btnDownload.setVisibility(android.view.View.VISIBLE);
             btnDownload.setOnClickListener(new android.view.View.OnClickListener() { @Override public void onClick(android.view.View v) {
