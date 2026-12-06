@@ -1102,10 +1102,10 @@ public class MainActivity extends Activity {
             return;
         }
         StringBuilder message = new StringBuilder();
-        message.append(matches.size()).append(" eşleşen kadran bulundu. Kurulu kadranlar silinsin mi?\n");
+        message.append(matches.size()).append(" fazla kadran bulundu. Fazlaları silinsin mi? Her aynı kadrandan 1 tane kalacak.\n");
         for (DuplicateWatchfaceFinder.Match m : matches) message.append("\n").append(m.describe()).append("\n");
         new AlertDialog.Builder(this)
-                .setTitle("Aynı kadranları bul ve sil")
+                .setTitle("Aynı kadranlardan 1 tane kalsın")
                 .setMessage(message.toString())
                 .setPositiveButton("Sil", new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface d, int w) { deleteDuplicateWatchfaces(matches); }

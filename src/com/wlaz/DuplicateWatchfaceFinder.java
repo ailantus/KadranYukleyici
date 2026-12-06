@@ -12,8 +12,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -26,23 +28,51 @@ public final class DuplicateWatchfaceFinder {
         public String title;
         public String version;
         public WatchInstalledItem installed;
+        public WatchInstalledItem keep;
 
         public String describe() {
-            String installedName = installed == null ? "" : Bridge.titleOf(installed);
-            String installedVersion = installed == null || installed.getVersion() == null ? "" : installed.getVersion();
-            return title + (version.length() > 0 ? " v" + version : "")
-                    + "\nDosya: " + hwtName
-                    + "\nKurulu: " + installedName + (installedVersion.length() > 0 ? " v" + installedVersion : "");
+            String deleteName = installed == null ? "" : Bridge.titleOf(installed);
+            String deleteVersion = installed == null || installed.getVersion() == null ? "" : installed.getVersion();
+            String keepName = keep == null ? "" : Bridge.titleOf(keep);
+            String keepVersion = keep == null || keep.getVersion() == null ? "" : keep.getVersion();
+            return "Silinecek: " + deleteName + (deleteVersion.length() > 0 ? " v" + deleteVersion : "")
+                    + "\nKalacak: " + keepName + (keepVersion.length() > 0 ? " v" + keepVersion : "")
+                    + "\nKaynak dosya: " + hwtName;
         }
     }
 
     public static List<Match> find(Context context, Uri folder, List<WatchInstalledItem> installed) {
+        List<Match> raw = new ArrayList<Match>();
         List<Match> out = new ArrayList<Match>();
         if (context == null || folder == null || installed == null || installed.isEmpty()) return out;
         try {
             String rootId = DocumentsContract.getTreeDocumentId(folder);
-            scanTree(context, folder, rootId, installed, out);
+            scanTree(context, folder, rootId, installed, raw);
         } catch (Throwable ignore) {
+        }
+        Set<String> handledGroups = new HashSet<String>();
+        Set<String> handledItems = new HashSet<String>();
+        for (Match source : raw) {
+            List<WatchInstalledItem> group = matchingGroup(source.title, source.hwtName, source.version, installed);
+            if (group.size() < 2) continue;
+            WatchInstalledItem keep = group.get(0);
+            String groupKey = installedKey(keep);
+            if (handledGroups.contains(groupKey)) continue;
+            handledGroups.add(groupKey);
+            for (int i = 1; i < group.size(); i++) {
+                WatchInstalledItem delete = group.get(i);
+                String itemKey = installedItemKey(delete);
+                if (handledItems.contains(itemKey)) continue;
+                handledItems.add(itemKey);
+                Match m = new Match();
+                m.hwtUri = source.hwtUri;
+                m.hwtName = source.hwtName;
+                m.title = source.title;
+                m.version = source.version;
+                m.installed = delete;
+                m.keep = keep;
+                out.add(m);
+            }
         }
         return out;
     }
@@ -72,16 +102,12 @@ public final class DuplicateWatchfaceFinder {
                     String version = xmlTag(description, "version");
                     String fileBase = name.toLowerCase(Locale.US).endsWith(".hwt") ? name.substring(0, name.length() - 4) : name;
                     if (title.length() == 0) title = fileBase;
-                    WatchInstalledItem match = matchInstalled(title, fileBase, version, name, installed);
-                    if (match != null) {
-                        Match m = new Match();
-                        m.hwtUri = doc;
-                        m.hwtName = name;
-                        m.title = title;
-                        m.version = version;
-                        m.installed = match;
-                        out.add(m);
-                    }
+                    Match m = new Match();
+                    m.hwtUri = doc;
+                    m.hwtName = name;
+                    m.title = title;
+                    m.version = version;
+                    out.add(m);
                 }
             }
         } catch (Throwable ignore) {
@@ -90,25 +116,44 @@ public final class DuplicateWatchfaceFinder {
         }
     }
 
-    private static WatchInstalledItem matchInstalled(String title, String fileBase, String version, String name, List<WatchInstalledItem> installed) {
+    private static List<WatchInstalledItem> matchingGroup(String title, String name, String version, List<WatchInstalledItem> installed) {
         String titleCompact = compactKey(title);
-        String baseCompact = compactKey(fileBase);
+        String baseCompact = compactKey(stripHwt(name));
         String nameCompact = compactKey(name);
+        List<WatchInstalledItem> group = new ArrayList<WatchInstalledItem>();
         for (WatchInstalledItem it : installed) {
             if (it == null) continue;
             String installedTitle = compactKey(it.getTitle());
             String id = compactKey(it.getIdentifier());
             if (installedTitle.length() == 0 && id.length() == 0) continue;
-            if (titleCompact.length() > 0 && titleCompact.equals(installedTitle)) return it;
-            if (titleCompact.length() > 0 && titleCompact.equals(id)) return it;
-            if (baseCompact.length() > 0 && baseCompact.equals(installedTitle)) return it;
-            if (baseCompact.length() > 0 && baseCompact.equals(id)) return it;
-            if (id.length() > 0 && baseCompact.contains(id)) return it;
-            if (id.length() > 0 && id.contains(baseCompact)) return it;
-            if (installedTitle.length() > 0 && (baseCompact.contains(installedTitle) || nameCompact.contains(installedTitle))) return it;
-            if (titleCompact.length() > 0 && id.contains(titleCompact)) return it;
+            boolean match = false;
+            if (titleCompact.length() > 0 && titleCompact.equals(installedTitle)) match = true;
+            if (titleCompact.length() > 0 && titleCompact.equals(id)) match = true;
+            if (baseCompact.length() > 0 && baseCompact.equals(installedTitle)) match = true;
+            if (baseCompact.length() > 0 && baseCompact.equals(id)) match = true;
+            if (id.length() > 0 && baseCompact.contains(id)) match = true;
+            if (id.length() > 0 && id.contains(baseCompact)) match = true;
+            if (installedTitle.length() > 0 && (baseCompact.contains(installedTitle) || nameCompact.contains(installedTitle))) match = true;
+            if (titleCompact.length() > 0 && id.contains(titleCompact)) match = true;
+            if (match) group.add(it);
         }
-        return null;
+        java.util.Collections.sort(group, new java.util.Comparator<WatchInstalledItem>() {
+            @Override public int compare(WatchInstalledItem a, WatchInstalledItem b) { return installedItemKey(a).compareTo(installedItemKey(b)); }
+        });
+        return group;
+    }
+
+    private static String installedKey(WatchInstalledItem item) {
+        return compactKey(item.getTitle()) + "|" + compactKey(item.getVersion());
+    }
+
+    private static String installedItemKey(WatchInstalledItem item) {
+        return installedKey(item) + "|" + compactKey(item.getIdentifier());
+    }
+
+    private static String stripHwt(String name) {
+        if (name == null) return "";
+        return name.toLowerCase(Locale.US).endsWith(".hwt") ? name.substring(0, name.length() - 4) : name;
     }
 
     private static String readZipText(ContentResolver resolver, Uri uri, String wanted) {
