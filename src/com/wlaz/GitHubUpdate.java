@@ -144,7 +144,7 @@ public final class GitHubUpdate {
                 downloadAndInstall(activity, release.apkUrl);
             } });
         }
-        if (dialog.getWindow() != null) dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        if (dialog.getWindow() != null) dialog.getWindow().setBackgroundDrawableResource(R.color.card);
         if (!update || !autoDownload) dialog.show();
         if (update && autoDownload && !release.apkUrl.isEmpty()) {
             dialog.show();
