@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kadran Yükleyici</string>
+    <string name="tab_store">Kadranlar</string>
+    <string name="tab_device">Cihazlar</string>
+    <string name="tab_me">Benim</string>
+</resources>
