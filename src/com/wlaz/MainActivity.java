@@ -1034,13 +1034,24 @@ public class MainActivity extends Activity {
                     com.watch.assistant.bridge.WatchInstalledItem item = got.get(i);
                     android.widget.TextView row = new android.widget.TextView(MainActivity.this);
                     String name = Bridge.titleOf(item);
-                    String ver = item.getVersion() == null ? "" : item.getVersion();
-                    row.setText(name + (ver.length() > 0 ? "  ·  v" + ver : ""));
+                    String ver = item.getVersion() == null ? "belirtilmemiş" : item.getVersion();
+                    String size = item.getSizeBytes() > 0 ? " · " + formatWatchfaceSize(item.getSizeBytes()) : "";
+                    String status = Bridge.badgeOf(item);
+                    String flags = "";
+                    if (item.isActive()) flags = "Geçerli kadran";
+                    if (item.isFactory()) flags += (flags.length() > 0 ? " · " : "") + "Önceden yüklenmiş";
+                    String replaceability = Bridge.replaceabilityOf(item);
+                    if (replaceability.length() > 0) flags += (flags.length() > 0 ? " · " : "") + replaceability;
+                    String details = item.getDetail() == null ? "" : item.getDetail();
+                    row.setText(name + "\nSürüm: " + ver + size + "\n" + status
+                            + (flags.length() > 0 ? "\n" + flags : "")
+                            + (details.length() > 0 ? "\n" + details : ""));
                     row.setTextColor(getResources().getColor(R.color.tx));
-                    row.setTextSize(14);
-                    row.setSingleLine(true);
+                    row.setTextSize(13);
+                    row.setLineSpacing(dp(3), 1f);
+                    row.setMaxLines(5);
                     row.setEllipsize(android.text.TextUtils.TruncateAt.END);
-                    row.setPadding(dp(16), dp(8), dp(16), dp(8));
+                    row.setPadding(dp(16), dp(10), dp(16), dp(10));
                     row.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { openMyWatchfaces(); } });
                     list.addView(row);
                 }
@@ -1058,6 +1069,12 @@ public class MainActivity extends Activity {
     }
 
     private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density + 0.5f); }
+
+    private String formatWatchfaceSize(long bytes) {
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024 * 1024) return String.format(java.util.Locale.US, "%.1f KB", bytes / 1024.0);
+        return String.format(java.util.Locale.US, "%.1f MB", bytes / (1024.0 * 1024.0));
+    }
 
     private void paintAgc() {
     }
