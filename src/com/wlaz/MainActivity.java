@@ -991,19 +991,10 @@ public class MainActivity extends Activity {
 
     // ================= 我的 =================
     private void bindMe() {
-        View myWatchfaces = pageMe.findViewById(R.id.meMyWatchfaces);
-        if (myWatchfaces != null) myWatchfaces.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { openMyWatchfaces(); }
-        });
         View githubUpdate = pageMe.findViewById(R.id.meGithubUpdate);
         if (githubUpdate != null) githubUpdate.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { GitHubUpdate.check(MainActivity.this); }
         });
-        View removeDuplicates = pageMe.findViewById(R.id.meRemoveDuplicates);
-        if (removeDuplicates != null) removeDuplicates.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { findDuplicateWatchfaces(); }
-        });
-        refreshMyWatchfaces();
     }
 
     private void openMyWatchfaces() {
@@ -1019,67 +1010,6 @@ public class MainActivity extends Activity {
         i.putExtra("type", 2);
         i.putExtra("open_loadable", true);
         startActivity(i);
-    }
-
-    private void refreshMyWatchfaces() {
-        final android.view.ViewGroup list = (android.view.ViewGroup) pageMe.findViewById(R.id.meInstalledWatchfacesList);
-        if (list == null) return;
-        list.removeAllViews();
-        list.post(new Runnable() {
-            @Override public void run() {
-                java.util.List<com.watch.assistant.bridge.WatchInstalledItem> got = new java.util.ArrayList<com.watch.assistant.bridge.WatchInstalledItem>();
-                try {
-                    Bridge.init(MainActivity.this);
-                    got.addAll(Bridge.items(curAddr, 2));
-                } catch (Throwable ignore) {
-                }
-                list.removeAllViews();
-                if (got.isEmpty()) {
-                    android.widget.TextView empty = new android.widget.TextView(MainActivity.this);
-                    empty.setText("Yüklü kadran yok");
-                    empty.setTextColor(getResources().getColor(R.color.tx2));
-                    empty.setTextSize(14);
-                    empty.setPadding(dp(16), dp(8), dp(16), dp(8));
-                    list.addView(empty);
-                    return;
-                }
-                int max = Math.min(got.size(), 12);
-                for (int i = 0; i < max; i++) {
-                    com.watch.assistant.bridge.WatchInstalledItem item = got.get(i);
-                    android.widget.TextView row = new android.widget.TextView(MainActivity.this);
-                    String name = Bridge.titleOf(item);
-                    String ver = item.getVersion() == null ? "belirtilmemiş" : item.getVersion();
-                    String size = item.getSizeBytes() > 0 ? " · " + formatWatchfaceSize(item.getSizeBytes()) : "";
-                    String status = Bridge.badgeOf(item);
-                    String flags = "";
-                    if (item.isActive()) flags = "Geçerli kadran";
-                    if (item.isFactory()) flags += (flags.length() > 0 ? " · " : "") + "Önceden yüklenmiş";
-                    String replaceability = Bridge.replaceabilityOf(item);
-                    if (replaceability.length() > 0) flags += (flags.length() > 0 ? " · " : "") + replaceability;
-                    String details = item.getDetail() == null ? "" : item.getDetail();
-                    row.setText(name + "\nSürüm: " + ver + size + "\n" + status
-                            + (flags.length() > 0 ? "\n" + flags : "")
-                            + (details.length() > 0 ? "\n" + details : ""));
-                    row.setTextColor(getResources().getColor(R.color.tx));
-                    row.setTextSize(13);
-                    row.setLineSpacing(dp(3), 1f);
-                    row.setMaxLines(5);
-                    row.setEllipsize(android.text.TextUtils.TruncateAt.END);
-                    row.setPadding(dp(16), dp(10), dp(16), dp(10));
-                    row.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { openMyWatchfaces(); } });
-                    list.addView(row);
-                }
-                if (got.size() > max) {
-                    android.widget.TextView more = new android.widget.TextView(MainActivity.this);
-                    more.setText((got.size() - max) + " kadran daha…");
-                    more.setTextColor(getResources().getColor(R.color.blue));
-                    more.setTextSize(13);
-                    more.setPadding(dp(16), dp(8), dp(16), dp(8));
-                    more.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { openMyWatchfaces(); } });
-                    list.addView(more);
-                }
-            }
-        });
     }
 
     private void findDuplicateWatchfaces() {
@@ -1130,7 +1060,6 @@ public class MainActivity extends Activity {
             if (Bridge.deleteItem(curAddr, m.installed)) deleted++;
         }
         Toast.makeText(this, deleted + "/" + matches.size() + " kadran silme komutu gönderildi.", Toast.LENGTH_LONG).show();
-        refreshMyWatchfaces();
     }
 
     private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density + 0.5f); }
