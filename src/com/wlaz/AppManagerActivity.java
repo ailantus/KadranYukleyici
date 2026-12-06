@@ -77,6 +77,12 @@ public class AppManagerActivity extends Activity {
                 else load();
             }
         });
+        findViewById(R.id.installed).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                load();
+            }
+        });
         findViewById(R.id.add).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

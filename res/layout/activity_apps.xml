@@ -48,6 +48,20 @@
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/installed"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginRight="8dp"
+            android:background="@drawable/soft_btn"
+            android:gravity="center"
+            android:paddingLeft="16dp"
+            android:paddingRight="16dp"
+            android:text="YÜKLÜ"
+            android:textColor="@color/blue"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
             android:id="@+id/refresh"
             android:layout_width="wrap_content"
             android:layout_height="40dp"
