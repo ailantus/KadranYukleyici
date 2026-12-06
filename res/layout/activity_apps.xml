@@ -28,7 +28,7 @@
             android:layout_height="wrap_content"
             android:layout_marginLeft="14dp"
             android:layout_weight="1"
-            android:text="Kadran yönetimi"
+            android:text=""
             android:textColor="@color/tx"
             android:textSize="24sp"
             android:textStyle="bold" />

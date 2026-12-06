@@ -62,7 +62,7 @@ public class AppManagerActivity extends Activity {
         if (addr == null) addr = "";
         type = getIntent().getIntExtra("type", 2);
         type = 2;
-        ((TextView) findViewById(R.id.title)).setText("Kadran yönetimi");
+        ((TextView) findViewById(R.id.title)).setText("");
         tip = (TextView) findViewById(R.id.tip);
         findViewById(R.id.back).setOnClickListener(new View.OnClickListener() {
             @Override
