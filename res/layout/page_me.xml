@@ -12,13 +12,33 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Benim"
-            android:textColor="@color/tx"
-            android:textSize="34sp"
-            android:textStyle="bold" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Benim"
+                android:textColor="@color/tx"
+                android:textSize="34sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/meGithubUpdate"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:gravity="center"
+                android:paddingLeft="16dp"
+                android:paddingRight="16dp"
+                android:text="GitHub güncelleme"
+                android:textColor="@color/blue"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -51,41 +71,29 @@
                 android:background="@color/line" />
 
             <LinearLayout
-                android:id="@+id/meLoadableWatchfaces"
+                android:id="@+id/meInstalledWatchfaces"
                 android:layout_width="match_parent"
-                android:layout_height="64dp"
-                android:gravity="center_vertical"
-                android:paddingLeft="16dp"
-                android:paddingRight="16dp">
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="8dp">
 
                 <TextView
+                    android:id="@+id/meInstalledWatchfacesTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Yüklenebilecek kadranlar"
-                    android:textColor="@color/tx"
-                    android:textSize="16sp" />
-            </LinearLayout>
+                    android:paddingLeft="16dp"
+                    android:paddingRight="16dp"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="8dp"
+                    android:text="Yüklü kadranlar"
+                    android:textColor="@color/tx2"
+                    android:textSize="13sp" />
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginLeft="16dp"
-                android:background="@color/line" />
-
-            <LinearLayout
-                android:id="@+id/meGithubUpdate"
-                android:layout_width="match_parent"
-                android:layout_height="64dp"
-                android:gravity="center_vertical"
-                android:paddingLeft="16dp"
-                android:paddingRight="16dp">
-
-                <TextView
+                <LinearLayout
+                    android:id="@+id/meInstalledWatchfacesList"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="GitHub güncelleme"
-                    android:textColor="@color/tx"
-                    android:textSize="16sp" />
+                    android:orientation="vertical" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

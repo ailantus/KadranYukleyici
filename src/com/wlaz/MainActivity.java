@@ -990,17 +990,14 @@ public class MainActivity extends Activity {
     // ================= 我的 =================
     private void bindMe() {
         View myWatchfaces = pageMe.findViewById(R.id.meMyWatchfaces);
-        View loadableWatchfaces = pageMe.findViewById(R.id.meLoadableWatchfaces);
         if (myWatchfaces != null) myWatchfaces.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { openMyWatchfaces(); }
-        });
-        if (loadableWatchfaces != null) loadableWatchfaces.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { openLoadableWatchfaces(); }
         });
         View githubUpdate = pageMe.findViewById(R.id.meGithubUpdate);
         if (githubUpdate != null) githubUpdate.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { GitHubUpdate.check(MainActivity.this); }
         });
+        refreshMyWatchfaces();
     }
 
     private void openMyWatchfaces() {
@@ -1010,13 +1007,57 @@ public class MainActivity extends Activity {
         startActivity(i);
     }
 
-    private void openLoadableWatchfaces() {
-        Intent i = new Intent(MainActivity.this, AppManagerActivity.class);
-        i.putExtra("addr", curAddr);
-        i.putExtra("type", 2);
-        i.putExtra("open_loadable", true);
-        startActivity(i);
+    private void refreshMyWatchfaces() {
+        final android.view.ViewGroup list = (android.view.ViewGroup) pageMe.findViewById(R.id.meInstalledWatchfacesList);
+        if (list == null) return;
+        list.removeAllViews();
+        list.post(new Runnable() {
+            @Override public void run() {
+                java.util.List<com.watch.assistant.bridge.WatchInstalledItem> got = new java.util.ArrayList<com.watch.assistant.bridge.WatchInstalledItem>();
+                try {
+                    Bridge.init(MainActivity.this);
+                    got.addAll(Bridge.items(curAddr, 2));
+                } catch (Throwable ignore) {
+                }
+                list.removeAllViews();
+                if (got.isEmpty()) {
+                    android.widget.TextView empty = new android.widget.TextView(MainActivity.this);
+                    empty.setText("Yüklü kadran yok");
+                    empty.setTextColor(getResources().getColor(R.color.tx2));
+                    empty.setTextSize(14);
+                    empty.setPadding(dp(16), dp(8), dp(16), dp(8));
+                    list.addView(empty);
+                    return;
+                }
+                int max = Math.min(got.size(), 12);
+                for (int i = 0; i < max; i++) {
+                    com.watch.assistant.bridge.WatchInstalledItem item = got.get(i);
+                    android.widget.TextView row = new android.widget.TextView(MainActivity.this);
+                    String name = Bridge.titleOf(item);
+                    String ver = item.getVersion() == null ? "" : item.getVersion();
+                    row.setText(name + (ver.length() > 0 ? "  ·  v" + ver : ""));
+                    row.setTextColor(getResources().getColor(R.color.tx));
+                    row.setTextSize(14);
+                    row.setSingleLine(true);
+                    row.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                    row.setPadding(dp(16), dp(8), dp(16), dp(8));
+                    row.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { openMyWatchfaces(); } });
+                    list.addView(row);
+                }
+                if (got.size() > max) {
+                    android.widget.TextView more = new android.widget.TextView(MainActivity.this);
+                    more.setText((got.size() - max) + " kadran daha…");
+                    more.setTextColor(getResources().getColor(R.color.blue));
+                    more.setTextSize(13);
+                    more.setPadding(dp(16), dp(8), dp(16), dp(8));
+                    more.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { openMyWatchfaces(); } });
+                    list.addView(more);
+                }
+            }
+        });
     }
+
+    private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density + 0.5f); }
 
     private void paintAgc() {
     }
