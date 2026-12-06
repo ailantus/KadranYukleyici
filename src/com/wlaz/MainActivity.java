@@ -1090,13 +1090,18 @@ public class MainActivity extends Activity {
             openLoadableWatchfaces();
             return;
         }
+        Uri folder = Uri.parse(saved);
+        if (!DuplicateWatchfaceFinder.isPhoneFolder(folder)) {
+            Toast.makeText(this, "Sadece telefondaki klasörler taranabilir.", Toast.LENGTH_LONG).show();
+            return;
+        }
         java.util.List<com.watch.assistant.bridge.WatchInstalledItem> installed = new java.util.ArrayList<com.watch.assistant.bridge.WatchInstalledItem>();
         try {
             Bridge.init(MainActivity.this);
             installed.addAll(Bridge.items(curAddr, 2));
         } catch (Throwable ignore) {
         }
-        final java.util.List<DuplicateWatchfaceFinder.Match> matches = DuplicateWatchfaceFinder.find(MainActivity.this, Uri.parse(saved), installed);
+        final java.util.List<DuplicateWatchfaceFinder.Match> matches = DuplicateWatchfaceFinder.find(MainActivity.this, folder, installed);
         if (matches.isEmpty()) {
             Toast.makeText(this, "Seçili klasörde saate kurulu aynı kadran bulunamadı.", Toast.LENGTH_LONG).show();
             return;

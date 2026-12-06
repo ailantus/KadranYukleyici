@@ -591,6 +591,12 @@ public class AppManagerActivity extends Activity {
     private void scanWatchfaceFolder(Uri folder) {
         selectedHwt.clear();
         List<HwtInfo> found = new ArrayList<HwtInfo>();
+        if (!DuplicateWatchfaceFinder.isPhoneFolder(folder)) {
+            data.clear();
+            adapter.notifyDataSetChanged();
+            tip.setText("Sadece telefondaki klasörler taranabilir.");
+            return;
+        }
         try {
             String rootId = DocumentsContract.getTreeDocumentId(folder);
             scanTree(folder, rootId, found);

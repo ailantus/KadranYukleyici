@@ -45,6 +45,7 @@ public final class DuplicateWatchfaceFinder {
         List<Match> raw = new ArrayList<Match>();
         List<Match> out = new ArrayList<Match>();
         if (context == null || folder == null || installed == null || installed.isEmpty()) return out;
+        if (!isPhoneFolder(folder)) return out;
         try {
             String rootId = DocumentsContract.getTreeDocumentId(folder);
             scanTree(context, folder, rootId, installed, raw);
@@ -75,6 +76,42 @@ public final class DuplicateWatchfaceFinder {
             }
         }
         return out;
+    }
+
+
+    public static boolean isPhoneFolder(Uri folder) {
+        if (folder == null) return false;
+        String scheme = folder.getScheme();
+        if (scheme == null) return false;
+        if ("file".equalsIgnoreCase(scheme)) return isPhonePath(folder.getPath());
+        if (!"content".equalsIgnoreCase(scheme)) return false;
+        String authority = folder.getAuthority() == null ? "" : folder.getAuthority().toLowerCase(Locale.US);
+        if ("com.android.externalstorage.documents".equals(authority) || "com.android.externalstorage".equals(authority)) {
+            String docId = "";
+            try { docId = DocumentsContract.getTreeDocumentId(folder); } catch (Throwable ignore) { docId = folder.getLastPathSegment() == null ? "" : folder.getLastPathSegment(); }
+            String lower = docId.toLowerCase(Locale.US);
+            return "primary".equals(lower)
+                    || lower.startsWith("primary:")
+                    || lower.startsWith("raw:/storage/emulated/0")
+                    || lower.startsWith("raw:/sdcard")
+                    || lower.startsWith("raw:/mnt/sdcard")
+                    || lower.startsWith("raw:/storage/self/primary");
+        }
+        if ("com.android.providers.downloads.documents".equals(authority)
+                || "com.android.providers.downloads".equals(authority)
+                || "com.android.downloads".equals(authority)
+                || "com.android.providers.media.documents".equals(authority)
+                || "com.android.providers.media".equals(authority)) return true;
+        return false;
+    }
+
+    private static boolean isPhonePath(String path) {
+        if (path == null) return false;
+        String p = path.toLowerCase(Locale.US);
+        return p.startsWith("/storage/emulated/0")
+                || p.startsWith("/sdcard")
+                || p.startsWith("/mnt/sdcard")
+                || p.startsWith("/storage/self/primary");
     }
 
     private static void scanTree(Context context, Uri tree, String docId, List<WatchInstalledItem> installed, List<Match> out) {
