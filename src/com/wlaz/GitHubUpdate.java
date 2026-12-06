@@ -90,7 +90,14 @@ public final class GitHubUpdate {
                     String name = a.optString("name", "");
                     String download = a.optString("browser_download_url", "");
                     if (name.toLowerCase().endsWith(".apk") && download.length() > 0) {
-                        if (name.equals(APK_ASSET) || r.apkUrl.isEmpty()) r.apkUrl = download;
+                        boolean chosen = name.equals(APK_ASSET) || r.apkUrl.isEmpty();
+                        if (chosen) {
+                            r.apkUrl = download;
+                            r.apkName = name;
+                            r.apkSize = a.optLong("size", 0);
+                            r.apkUpdatedAt = a.optString("updated_at", "");
+                            r.apkDownloadCount = a.optInt("download_count", 0);
+                        }
                         if (name.equals(APK_ASSET)) break;
                     }
                 }
@@ -105,15 +112,29 @@ public final class GitHubUpdate {
         int latestVersionCode = parseVersionCode(release.tag, release.body, release.name);
         boolean update = latestVersionCode > currentVersionCode;
         String title = update ? "Yeni GitHub sürümü var" : "Güncel";
-        String message = "Şu an: " + currentVersionName + " (" + currentVersionCode + ")\n"
-                + "GitHub: " + (release.tag.isEmpty() ? release.name : release.tag) + "\n"
-                + (release.body.isEmpty() ? "" : "\n" + release.body + "\n");
-        if (!update) message += "\nYüklü sürüm güncel görünüyor.";
         android.view.View dialogView = android.view.LayoutInflater.from(activity).inflate(R.layout.dialog_github_update, null);
         android.widget.TextView updateTitle = dialogView.findViewById(R.id.updateTitle);
+        android.widget.TextView updateSubtitle = dialogView.findViewById(R.id.updateSubtitle);
+        android.widget.TextView updateCurrent = dialogView.findViewById(R.id.updateCurrent);
+        android.widget.TextView updateGithub = dialogView.findViewById(R.id.updateGithub);
+        android.widget.TextView updateNotes = dialogView.findViewById(R.id.updateNotes);
         android.widget.TextView btnClose = dialogView.findViewById(R.id.btnClose);
         android.widget.TextView btnDownload = dialogView.findViewById(R.id.btnDownload);
         updateTitle.setText(title);
+        updateSubtitle.setText(update ? "Yeni sürüm indirilebilir" : "Yüklü sürüm güncel görünüyor");
+        updateCurrent.setText("Yüklü: " + currentVersionName + " (versionCode=" + currentVersionCode + ")");
+        updateGithub.setText("GitHub: " + (release.tag.isEmpty() ? release.name : release.tag) + "\nversionCode=" + latestVersionCode + "\nSürüm sayfası: " + (release.page.isEmpty() ? RELEASES_PAGE : release.page));
+        String notes = release.body == null ? "" : release.body.trim();
+        if (release.apkName.length() > 0 || release.apkUrl.length() > 0) {
+            notes += (notes.length() > 0 ? "\n\n" : "") + "APK: " + (release.apkName.isEmpty() ? "KadranYukleyici-tr.apk" : release.apkName);
+            notes += "\nBoyut: " + formatBytes(release.apkSize);
+            if (release.apkUpdatedAt.length() > 0) notes += "\nGüncellendi: " + release.apkUpdatedAt;
+            if (release.apkDownloadCount > 0) notes += "\nİndirme sayısı: " + release.apkDownloadCount;
+            notes += "\nKurulum: Android kurulum onayı istenir.";
+        }
+        if (!update) notes += (notes.length() > 0 ? "\n\n" : "") + "Güncel sürüm; indirme gerekli değil.";
+        updateNotes.setVisibility(notes.length() == 0 ? android.view.View.GONE : android.view.View.VISIBLE);
+        updateNotes.setText(notes);
         final AlertDialog dialog = new AlertDialog.Builder(activity).setView(dialogView).setCancelable(true).create();
         btnClose.setOnClickListener(new ViewOnClick(dialog));
         if (update && !release.apkUrl.isEmpty()) {
@@ -255,11 +276,22 @@ public final class GitHubUpdate {
         return sb.toString();
     }
 
+    private static String formatBytes(long bytes) {
+        if (bytes <= 0) return "bilinmiyor";
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024 * 1024) return String.format(java.util.Locale.US, "%.1f KB", bytes / 1024.0);
+        return String.format(java.util.Locale.US, "%.1f MB", bytes / (1024.0 * 1024.0));
+    }
+
     private static final class Release {
         String tag = "";
         String name = "";
         String body = "";
         String page = "";
         String apkUrl = "";
+        String apkName = "";
+        long apkSize = 0;
+        String apkUpdatedAt = "";
+        int apkDownloadCount = 0;
     }
 }
