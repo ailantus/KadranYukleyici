@@ -38,14 +38,6 @@
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
-                <TextView
-                    android:id="@+id/updateSubtitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="GitHub sürümü"
-                    android:textColor="@color/tx2"
-                    android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>
 
@@ -57,27 +49,7 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <TextView
-                android:id="@+id/updateCurrent"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="@color/tx"
-                android:textSize="14sp" />
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="10dp"
-                android:layout_marginBottom="10dp"
-                android:background="@color/line" />
-
-            <TextView
-                android:id="@+id/updateGithub"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="@color/blue"
-                android:textSize="14sp"
-                android:textStyle="bold" />
         </LinearLayout>
 
         <TextView

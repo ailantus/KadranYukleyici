@@ -111,22 +111,9 @@ public final class GitHubUpdate {
         if (!update) message += "\nYüklü sürüm güncel görünüyor.";
         android.view.View dialogView = android.view.LayoutInflater.from(activity).inflate(R.layout.dialog_github_update, null);
         android.widget.TextView updateTitle = dialogView.findViewById(R.id.updateTitle);
-        android.widget.TextView updateSubtitle = dialogView.findViewById(R.id.updateSubtitle);
-        android.widget.TextView updateCurrent = dialogView.findViewById(R.id.updateCurrent);
-        android.widget.TextView updateGithub = dialogView.findViewById(R.id.updateGithub);
-        android.widget.TextView updateNotes = dialogView.findViewById(R.id.updateNotes);
         android.widget.TextView btnClose = dialogView.findViewById(R.id.btnClose);
         android.widget.TextView btnDownload = dialogView.findViewById(R.id.btnDownload);
         updateTitle.setText(title);
-        updateSubtitle.setText(update ? "Yeni sürüm indirilebilir" : "Sürüm kontrolü tamamlandı");
-        updateCurrent.setText("Şu an: " + currentVersionName + " (" + currentVersionCode + ")");
-        updateGithub.setText("GitHub: " + (release.tag.isEmpty() ? release.name : release.tag));
-        if (release.body.isEmpty()) {
-            updateNotes.setVisibility(android.view.View.GONE);
-        } else {
-            updateNotes.setVisibility(android.view.View.VISIBLE);
-            updateNotes.setText(release.body);
-        }
         final AlertDialog dialog = new AlertDialog.Builder(activity).setView(dialogView).setCancelable(true).create();
         btnClose.setOnClickListener(new ViewOnClick(dialog));
         if (update && !release.apkUrl.isEmpty()) {
