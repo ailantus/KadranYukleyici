@@ -110,20 +110,49 @@ public final class GitHubUpdate {
                 + "GitHub: " + (release.tag.isEmpty() ? release.name : release.tag) + "\n"
                 + (release.body.isEmpty() ? "" : "\n" + release.body + "\n");
         if (!update) message += "\nYüklü sürüm güncel görünüyor.";
-        AlertDialog.Builder b = new AlertDialog.Builder(activity)
-                .setTitle(title)
-                .setMessage(message)
-                .setPositiveButton("Sürüm sayfası", new DialogInterface.OnClickListener() { @Override public void onClick(DialogInterface d, int w) { openBrowser(activity, release.page.isEmpty() ? RELEASES_PAGE : release.page); } })
-                .setNegativeButton("Kapat", null);
-        if (update && !release.apkUrl.isEmpty()) {
-            b.setNeutralButton("APK indir ve kur", new DialogInterface.OnClickListener() { @Override public void onClick(DialogInterface d, int w) { downloadAndInstall(activity, release.apkUrl); } });
+        android.view.View dialogView = android.view.LayoutInflater.from(activity).inflate(R.layout.dialog_github_update, null);
+        android.widget.TextView updateTitle = dialogView.findViewById(R.id.updateTitle);
+        android.widget.TextView updateSubtitle = dialogView.findViewById(R.id.updateSubtitle);
+        android.widget.TextView updateCurrent = dialogView.findViewById(R.id.updateCurrent);
+        android.widget.TextView updateGithub = dialogView.findViewById(R.id.updateGithub);
+        android.widget.TextView updateNotes = dialogView.findViewById(R.id.updateNotes);
+        android.widget.TextView btnClose = dialogView.findViewById(R.id.btnClose);
+        android.widget.TextView btnRelease = dialogView.findViewById(R.id.btnRelease);
+        android.widget.TextView btnDownload = dialogView.findViewById(R.id.btnDownload);
+        updateTitle.setText(title);
+        updateSubtitle.setText(update ? "Yeni sürüm indirilebilir" : "Sürüm kontrolü tamamlandı");
+        updateCurrent.setText("Şu an: " + currentVersionName + " (" + currentVersionCode + ")");
+        updateGithub.setText("GitHub: " + (release.tag.isEmpty() ? release.name : release.tag));
+        if (release.body.isEmpty()) {
+            updateNotes.setVisibility(android.view.View.GONE);
+        } else {
+            updateNotes.setVisibility(android.view.View.VISIBLE);
+            updateNotes.setText(release.body);
         }
-        if (!update || !autoDownload) b.show();
+        final AlertDialog dialog = new AlertDialog.Builder(activity).setView(dialogView).setCancelable(true).create();
+        btnClose.setOnClickListener(new ViewOnClick(dialog));
+        btnRelease.setOnClickListener(new android.view.View.OnClickListener() { @Override public void onClick(android.view.View v) {
+            openBrowser(activity, release.page.isEmpty() ? RELEASES_PAGE : release.page);
+        } });
+        if (update && !release.apkUrl.isEmpty()) {
+            btnDownload.setVisibility(android.view.View.VISIBLE);
+            btnDownload.setOnClickListener(new android.view.View.OnClickListener() { @Override public void onClick(android.view.View v) {
+                dialog.dismiss();
+                downloadAndInstall(activity, release.apkUrl);
+            } });
+        }
+        if (dialog.getWindow() != null) dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        if (!update || !autoDownload) dialog.show();
         if (update && autoDownload && !release.apkUrl.isEmpty()) {
-            b.setNeutralButton("APK indir ve kur", new DialogInterface.OnClickListener() { @Override public void onClick(DialogInterface d, int w) { downloadAndInstall(activity, release.apkUrl); } });
-            b.show();
+            dialog.show();
             downloadAndInstall(activity, release.apkUrl);
         }
+    }
+
+    private static final class ViewOnClick implements android.view.View.OnClickListener {
+        private final AlertDialog dialog;
+        ViewOnClick(AlertDialog dialog) { this.dialog = dialog; }
+        @Override public void onClick(android.view.View v) { dialog.dismiss(); }
     }
 
     private static void downloadAndInstall(final Activity activity, final String apkUrl) {
