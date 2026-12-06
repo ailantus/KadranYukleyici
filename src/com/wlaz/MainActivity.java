@@ -127,6 +127,7 @@ public class MainActivity extends Activity {
         show(1);
         load();
         Dl.askPerm(this);
+        GitHubUpdate.check(this, true);
 
         tick = new Handler();
         tick.postDelayed(new Runnable() {

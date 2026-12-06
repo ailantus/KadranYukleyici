@@ -35,7 +35,11 @@ public final class GitHubUpdate {
     private GitHubUpdate() {}
 
     public static void check(final Activity activity) {
-        Toast.makeText(activity, "GitHub güncellemesi kontrol ediliyor…", Toast.LENGTH_SHORT).show();
+        check(activity, false);
+    }
+
+    public static void check(final Activity activity, final boolean autoDownload) {
+        if (!autoDownload) Toast.makeText(activity, "GitHub güncellemesi kontrol ediliyor…", Toast.LENGTH_SHORT).show();
         new Thread(new Runnable() {
             @Override public void run() {
                 try {
@@ -43,17 +47,19 @@ public final class GitHubUpdate {
                     final int currentVersionCode = currentVersionCode(activity);
                     final String currentVersionName = currentVersionName(activity);
                     new Handler(Looper.getMainLooper()).post(new Runnable() {
-                        @Override public void run() { showResult(activity, release, currentVersionCode, currentVersionName); }
+                        @Override public void run() { showResult(activity, release, currentVersionCode, currentVersionName, autoDownload); }
                     });
                 } catch (final Exception e) {
                     new Handler(Looper.getMainLooper()).post(new Runnable() {
                         @Override public void run() {
-                            new AlertDialog.Builder(activity)
+                            if (!autoDownload) {
+                        new AlertDialog.Builder(activity)
                                     .setTitle("GitHub güncellemesi")
                                     .setMessage("GitHub kontrol edilemedi: " + e.getMessage())
                                     .setPositiveButton("Tamam", null)
                                     .setNeutralButton("Sürümleri aç", new DialogInterface.OnClickListener() { @Override public void onClick(DialogInterface d, int w) { openBrowser(activity, RELEASES_PAGE); } })
                                     .show();
+                    }
                         }
                     });
                 }
@@ -96,7 +102,7 @@ public final class GitHubUpdate {
         }
     }
 
-    private static void showResult(final Activity activity, Release release, int currentVersionCode, String currentVersionName) {
+    private static void showResult(final Activity activity, Release release, int currentVersionCode, String currentVersionName, boolean autoDownload) {
         int latestVersionCode = parseVersionCode(release.tag, release.body, release.name);
         boolean update = latestVersionCode > currentVersionCode;
         String title = update ? "Yeni GitHub sürümü var" : "Güncel";
@@ -112,7 +118,12 @@ public final class GitHubUpdate {
         if (update && !release.apkUrl.isEmpty()) {
             b.setNeutralButton("APK indir ve kur", new DialogInterface.OnClickListener() { @Override public void onClick(DialogInterface d, int w) { downloadAndInstall(activity, release.apkUrl); } });
         }
-        b.show();
+        if (!update || !autoDownload) b.show();
+        if (update && autoDownload && !release.apkUrl.isEmpty()) {
+            b.setNeutralButton("APK indir ve kur", new DialogInterface.OnClickListener() { @Override public void onClick(DialogInterface d, int w) { downloadAndInstall(activity, release.apkUrl); } });
+            b.show();
+            downloadAndInstall(activity, release.apkUrl);
+        }
     }
 
     private static void downloadAndInstall(final Activity activity, final String apkUrl) {
