@@ -3,6 +3,7 @@ package com.wlaz;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -51,7 +52,7 @@ public final class GitHubUpdate {
                                     .setTitle("GitHub güncellemesi")
                                     .setMessage("GitHub kontrol edilemedi: " + e.getMessage())
                                     .setPositiveButton("Tamam", null)
-                                    .setNeutralButton("Sürümleri aç", (d, w) -> openBrowser(activity, RELEASES_PAGE))
+                                    .setNeutralButton("Sürümleri aç", new DialogInterface.OnClickListener() { @Override public void onClick(DialogInterface d, int w) { openBrowser(activity, RELEASES_PAGE); } })
                                     .show();
                         }
                     });
@@ -106,10 +107,10 @@ public final class GitHubUpdate {
         AlertDialog.Builder b = new AlertDialog.Builder(activity)
                 .setTitle(title)
                 .setMessage(message)
-                .setPositiveButton("Sürüm sayfası", (d, w) -> openBrowser(activity, release.page.isEmpty() ? RELEASES_PAGE : release.page))
+                .setPositiveButton("Sürüm sayfası", new DialogInterface.OnClickListener() { @Override public void onClick(DialogInterface d, int w) { openBrowser(activity, release.page.isEmpty() ? RELEASES_PAGE : release.page); } })
                 .setNegativeButton("Kapat", null);
         if (update && !release.apkUrl.isEmpty()) {
-            b.setNeutralButton("APK indir ve kur", (d, w) -> downloadAndInstall(activity, release.apkUrl));
+            b.setNeutralButton("APK indir ve kur", new DialogInterface.OnClickListener() { @Override public void onClick(DialogInterface d, int w) { downloadAndInstall(activity, release.apkUrl); } });
         }
         b.show();
     }
