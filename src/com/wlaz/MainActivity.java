@@ -7,6 +7,8 @@ import android.graphics.Typeface;
 import android.view.Gravity;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Bundle;
@@ -997,6 +999,10 @@ public class MainActivity extends Activity {
         if (githubUpdate != null) githubUpdate.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { GitHubUpdate.check(MainActivity.this); }
         });
+        View removeDuplicates = pageMe.findViewById(R.id.meRemoveDuplicates);
+        if (removeDuplicates != null) removeDuplicates.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { findDuplicateWatchfaces(); }
+        });
         refreshMyWatchfaces();
     }
 
@@ -1004,6 +1010,14 @@ public class MainActivity extends Activity {
         Intent i = new Intent(MainActivity.this, AppManagerActivity.class);
         i.putExtra("addr", curAddr);
         i.putExtra("type", 2);
+        startActivity(i);
+    }
+
+    private void openLoadableWatchfaces() {
+        Intent i = new Intent(MainActivity.this, AppManagerActivity.class);
+        i.putExtra("addr", curAddr);
+        i.putExtra("type", 2);
+        i.putExtra("open_loadable", true);
         startActivity(i);
     }
 
@@ -1066,6 +1080,52 @@ public class MainActivity extends Activity {
                 }
             }
         });
+    }
+
+    private void findDuplicateWatchfaces() {
+        SharedPreferences prefs = getSharedPreferences("kadran", MODE_PRIVATE);
+        String saved = prefs.getString("watchface_folder", null);
+        if (saved == null || saved.length() == 0) {
+            Toast.makeText(this, "Önce kadran klasörü seçin; sonra aynı kadranları bul.", Toast.LENGTH_LONG).show();
+            openLoadableWatchfaces();
+            return;
+        }
+        java.util.List<com.watch.assistant.bridge.WatchInstalledItem> installed = new java.util.ArrayList<com.watch.assistant.bridge.WatchInstalledItem>();
+        try {
+            Bridge.init(MainActivity.this);
+            installed.addAll(Bridge.items(curAddr, 2));
+        } catch (Throwable ignore) {
+        }
+        final java.util.List<DuplicateWatchfaceFinder.Match> matches = DuplicateWatchfaceFinder.find(MainActivity.this, Uri.parse(saved), installed);
+        if (matches.isEmpty()) {
+            Toast.makeText(this, "Seçili klasörde saate kurulu aynı kadran bulunamadı.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        StringBuilder message = new StringBuilder();
+        message.append(matches.size()).append(" eşleşen kadran bulundu. Kurulu kadranlar silinsin mi?\n");
+        for (DuplicateWatchfaceFinder.Match m : matches) message.append("\n").append(m.describe()).append("\n");
+        new AlertDialog.Builder(this)
+                .setTitle("Aynı kadranları bul ve sil")
+                .setMessage(message.toString())
+                .setPositiveButton("Sil", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int w) { deleteDuplicateWatchfaces(matches); }
+                })
+                .setNegativeButton("İptal", null)
+                .show();
+    }
+
+    private void deleteDuplicateWatchfaces(java.util.List<DuplicateWatchfaceFinder.Match> matches) {
+        Bridge.init(MainActivity.this);
+        if (!Bridge.ready()) {
+            Toast.makeText(this, "Alt katman hazır değil: " + Bridge.error(), Toast.LENGTH_LONG).show();
+            return;
+        }
+        int deleted = 0;
+        for (DuplicateWatchfaceFinder.Match m : matches) {
+            if (Bridge.deleteItem(curAddr, m.installed)) deleted++;
+        }
+        Toast.makeText(this, deleted + "/" + matches.size() + " kadran silme komutu gönderildi.", Toast.LENGTH_LONG).show();
+        refreshMyWatchfaces();
     }
 
     private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density + 0.5f); }
